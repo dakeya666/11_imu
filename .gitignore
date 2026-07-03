@@ -1,0 +1,22 @@
+__pycache__/
+*.py[cod]
+.env
+.venv/
+venv/
+*.egg-info/
+.DS_Store
+dog/outputs/
+*.crdownload
+
+# Raw data too large for GitHub — upload separately or preprocess on server
+dog/data/MendeleyData/*.csv
+dog/data/DogMoveData/
+dog/data/denuijl/
+dog/data/figshare/
+*.mat
+*.zip
+
+# Keep processed npz and readmes
+!dog/data/processed/
+!dog/data/processed/**/*
+!dog/data/**/readme.md

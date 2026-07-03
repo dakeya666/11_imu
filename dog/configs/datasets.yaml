@@ -1,0 +1,48 @@
+# Raw data: place under dog/data/ on server (see dog/data/MendeleyData/readme.md)
+data_root: dog/data
+
+mendeley_posture:
+  raw_dir: "{data_root}/MendeleyData"
+  raw_path: "{data_root}/MendeleyData/df_raw.csv"
+  processed_dir: dog/data/processed/mendeley_posture
+  sample_rate_hz: 100
+  target_rate_hz: 25
+  window_sec: 2.0
+  stride_sec: 1.0
+  transition_trim_sec: 0.25
+  dog_id_col: Subject
+  label_col: Posture
+  class_names:
+    - standing
+    - sitting
+    - lying down
+    - walking
+    - body shake
+  sensors:
+    neck_acc: [Neck_Acc_X, Neck_Acc_Y, Neck_Acc_Z]
+    back_acc: [Back_Acc_X, Back_Acc_Y, Back_Acc_Z]
+    chest_acc: [Chest_Acc_X, Chest_Acc_Y, Chest_Acc_Z]
+    neck_6:
+      - Neck_Acc_X
+      - Neck_Acc_Y
+      - Neck_Acc_Z
+      - Neck_Gyr_X
+      - Neck_Gyr_Y
+      - Neck_Gyr_Z
+
+mendeley_behavior:
+  raw_mat: "{data_root}/DogMoveData/vxhx934tbn-1/DogMoveData.mat"
+  processed_dir: dog/data/processed/mendeley_behavior
+  sample_rate_hz: 100
+  target_rate_hz: 25
+  window_sec: 2.0
+  stride_sec: 1.0
+  transition_trim_sec: 0.25
+  class_names:
+    - standing
+    - sitting
+    - lying on chest
+    - walking
+    - trotting
+    - galloping
+    - sniffing

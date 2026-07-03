@@ -1,0 +1,11 @@
+seed: 42
+sample_rate_hz: 50
+window_sec: 2.0
+stride_sec: 1.0
+split: holdout  # holdout (default) | loso
+test_dog_fraction: 0.2  # used when split=holdout
+models: [rf, cnn1d, cnn_lstm]
+dl_epochs: 15
+dl_batch_size: 64
+dl_lr: 0.001
+rf_n_estimators: 200
