@@ -32,9 +32,10 @@ mendeley_posture:
 
 mendeley_behavior:
   raw_mat: "{data_root}/DogMoveData/vxhx934tbn-1/DogMoveData.mat"
+  export_dir: dog/data/csv
   processed_dir: dog/data/processed/mendeley_behavior
   sample_rate_hz: 100
-  target_rate_hz: 25
+  target_rate_hz: 50
   window_sec: 2.0
   stride_sec: 1.0
   transition_trim_sec: 0.25

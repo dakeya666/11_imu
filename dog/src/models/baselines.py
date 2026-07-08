@@ -10,9 +10,10 @@ from sklearn.ensemble import RandomForestClassifier
 from shared.src.data.base_preprocess import extract_handcrafted_features_batch
 
 
-def train_rf(X_train: np.ndarray, y_train: np.ndarray, n_estimators: int = 200) -> RandomForestClassifier:
+def train_rf(X_train: np.ndarray, y_train: np.ndarray, n_estimators: int = 200, class_weight: str | None = None) -> RandomForestClassifier:
     feats = extract_handcrafted_features_batch(X_train)
-    clf = RandomForestClassifier(n_estimators=n_estimators, random_state=42, n_jobs=-1)
+    cw = class_weight if class_weight in ("balanced", "balanced_subsample") else None
+    clf = RandomForestClassifier(n_estimators=n_estimators, random_state=42, n_jobs=-1, class_weight=cw)
     clf.fit(feats, y_train)
     return clf
 

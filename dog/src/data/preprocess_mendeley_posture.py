@@ -16,14 +16,28 @@ sys.path.insert(0, str(ROOT))
 
 from shared.src.data.base_preprocess import split_contiguous_segments, windowize_labeled_stream
 
-POSTURE_CLASSES = [
+POSTURE_CLASSES_5 = [
     "standing",
     "sitting",
     "lying down",
     "walking",
     "body shake",
 ]
-LABEL_TO_ID = {n: i for i, n in enumerate(POSTURE_CLASSES)}
+
+POSTURE_CLASSES_4 = [
+    "standing",
+    "sitting",
+    "lying down",
+    "walking",
+]
+
+SENSOR_PRESETS = {
+    "neck_acc": ["Neck_Acc_X", "Neck_Acc_Y", "Neck_Acc_Z"],
+    "neck_6": [
+        "Neck_Acc_X", "Neck_Acc_Y", "Neck_Acc_Z",
+        "Neck_Gyr_X", "Neck_Gyr_Y", "Neck_Gyr_Z",
+    ],
+}
 
 
 def _normalize_columns(df: pd.DataFrame) -> pd.DataFrame:
@@ -59,20 +73,6 @@ def _dataset_cfg(cfg: dict, name: str) -> dict:
         if isinstance(v, str):
             out[k] = v.format(data_root=root)
     return out
-    mapping = {}
-    for col in df.columns:
-        c = col.strip()
-        cl = c.lower().replace(" ", "_")
-        if cl in ("subject", "dog"):
-            mapping[col] = "Subject"
-        elif cl in ("posture", "position", "label"):
-            mapping[col] = "Posture"
-        else:
-            m = re.match(r"(back|chest|neck)_(acc|gyr|mag)_(x|y|z)", cl)
-            if m:
-                pos, sensor, axis = m.groups()
-                mapping[col] = f"{pos.capitalize()}_{sensor.capitalize()}_{axis.upper()}"
-    return df.rename(columns=mapping)
 
 
 def preprocess_posture(
@@ -83,7 +83,13 @@ def preprocess_posture(
     window_sec: float,
     stride_sec: float,
     transition_trim_sec: float,
+    class_names: list[str] | None = None,
+    exclude_classes: list[str] | None = None,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, list[str]]:
+    class_names = class_names or POSTURE_CLASSES_5
+    label_to_id = {n: i for i, n in enumerate(class_names)}
+    exclude = {c.strip().lower() for c in (exclude_classes or [])}
+
     df = pd.read_csv(raw_path, low_memory=False)
     df = _normalize_columns(df)
     missing = [c for c in sensor_cols if c not in df.columns]
@@ -91,10 +97,12 @@ def preprocess_posture(
         raise KeyError(f"Missing columns {missing}; have {list(df.columns)[:15]}...")
 
     df["Posture"] = df["Posture"].astype(str).str.strip().str.lower()
-    df = df[df["Posture"].isin(LABEL_TO_ID)].copy()
+    df = df[df["Posture"].isin(label_to_id)].copy()
+    if exclude:
+        df = df[~df["Posture"].isin(exclude)].copy()
+
     subjects = sorted(df["Subject"].unique())
     subj_to_id = {s: i for i, s in enumerate(subjects)}
-
     trim = int(transition_trim_sec * source_hz)
     min_seg = int(source_hz * window_sec * 0.5)
 
@@ -116,7 +124,7 @@ def preprocess_posture(
                 continue
             x, y = windowize_labeled_stream(
                 signal[start:end], labels[start:end],
-                source_hz, target_hz, window_sec, stride_sec, LABEL_TO_ID,
+                source_hz, target_hz, window_sec, stride_sec, label_to_id,
             )
             if len(x) == 0:
                 continue
@@ -126,18 +134,15 @@ def preprocess_posture(
 
     if not all_x:
         raise RuntimeError("No windows extracted from posture data.")
-    return (
-        np.concatenate(all_x),
-        np.concatenate(all_y),
-        np.concatenate(all_subj),
-        POSTURE_CLASSES,
-    )
+    return np.concatenate(all_x), np.concatenate(all_y), np.concatenate(all_subj), class_names
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", default="dog/configs/datasets.yaml")
-    parser.add_argument("--sensor", default="neck_acc")
+    parser.add_argument("--sensor", default="neck_acc", choices=list(SENSOR_PRESETS))
+    parser.add_argument("--target-hz", type=int, default=None)
+    parser.add_argument("--four-class", action="store_true", help="Exclude body shake")
     args = parser.parse_args()
 
     with (ROOT / args.config).open() as f:
@@ -147,17 +152,27 @@ def main() -> None:
     if not raw_path.exists():
         raise FileNotFoundError(f"Missing {raw_path}")
 
-    sensor_cols = pcfg["sensors"][args.sensor]
+    target_hz = args.target_hz or pcfg["target_rate_hz"]
+    class_names = POSTURE_CLASSES_4 if args.four_class else POSTURE_CLASSES_5
+    exclude = ["body shake"] if args.four_class else None
+    suffix = "4cls" if args.four_class else "5cls"
+
     X, y, dog_ids, class_names = preprocess_posture(
-        raw_path, sensor_cols,
-        pcfg["sample_rate_hz"], pcfg["target_rate_hz"],
-        pcfg["window_sec"], pcfg["stride_sec"], pcfg["transition_trim_sec"],
+        raw_path,
+        SENSOR_PRESETS[args.sensor],
+        pcfg["sample_rate_hz"],
+        target_hz,
+        pcfg["window_sec"],
+        pcfg["stride_sec"],
+        pcfg["transition_trim_sec"],
+        class_names=class_names,
+        exclude_classes=exclude,
     )
     out_dir = ROOT / pcfg["processed_dir"]
     out_dir.mkdir(parents=True, exist_ok=True)
-    out_path = out_dir / f"{args.sensor}_{pcfg['target_rate_hz']}hz.npz"
+    out_path = out_dir / f"{args.sensor}_{target_hz}hz_{suffix}.npz"
     np.savez_compressed(out_path, X=X, y=y, dog_ids=dog_ids, class_names=np.array(class_names))
-    print(f"Saved {len(y)} windows, {len(np.unique(dog_ids))} dogs -> {out_path}")
+    print(f"Saved {len(y)} windows, {len(np.unique(dog_ids))} dogs, {X.shape[2]} ch -> {out_path}")
     for i, name in enumerate(class_names):
         print(f"  {name}: {(y == i).sum()}")
 

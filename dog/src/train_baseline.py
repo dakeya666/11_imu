@@ -69,7 +69,7 @@ def _train_and_predict(
     n_classes: int,
 ) -> np.ndarray:
     if model_name == "rf":
-        clf = train_rf(X_train, y_train, n_estimators=cfg.get("rf_n_estimators", 200))
+        clf = train_rf(X_train, y_train, n_estimators=cfg.get("rf_n_estimators", 200), class_weight=cfg.get("class_weight"))
         return predict_rf(clf, X_test)
     train_ds = WindowDataset(X_train, y_train)
     test_ds = WindowDataset(X_test, np.zeros(len(X_test), dtype=np.int64))
@@ -194,6 +194,7 @@ def main() -> None:
     parser.add_argument("--smoke-test", action="store_true", help="Fast run: small data subset, tiny models")
     parser.add_argument("--max-folds", type=int, default=None, help="Limit LOSO folds (only with --loso)")
     parser.add_argument("--max-dogs", type=int, default=3)
+    parser.add_argument("--class-weight", default=None, choices=["balanced"])
     args = parser.parse_args()
 
     cfg_path = ROOT / args.config
@@ -222,6 +223,11 @@ def main() -> None:
         cfg["rf_n_estimators"] = 10
         cfg["dl_epochs"] = 2
         run_tag = f"{run_tag}_smoke"
+
+    if args.class_weight:
+        cfg = dict(cfg)
+        cfg["class_weight"] = args.class_weight
+        run_tag = f"{run_tag}_cw"
 
     models = [m.strip() for m in args.model.split(",") if m.strip()]
     out_base = Path(args.output)

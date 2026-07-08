@@ -7,3 +7,5 @@ torch>=2.0
 matplotlib>=3.7
 seaborn>=0.13
 tqdm>=4.66
+# Optional: pip install skl2onnx onnxruntime  # for 07_export_onnx.sh
+# Optional: pip install mat73                 # for vxhx MATLAB v7.3 exports

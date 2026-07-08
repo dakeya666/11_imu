@@ -13,6 +13,7 @@ dog/data/MendeleyData/*.csv
 dog/data/DogMoveData/
 dog/data/denuijl/
 dog/data/figshare/
+dog/data/csv/
 *.mat
 *.zip
 

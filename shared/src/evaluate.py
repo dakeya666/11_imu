@@ -17,6 +17,14 @@ from sklearn.metrics import (
 )
 
 
+def lie_recall(metrics: dict, lie_class_id: int = 2) -> float:
+    pc = metrics.get("per_class", {})
+    key = str(lie_class_id)
+    if key in pc:
+        return float(pc[key].get("recall", 0.0))
+    return 0.0
+
+
 def compute_metrics(y_true: np.ndarray, y_pred: np.ndarray, labels: list[str] | None = None) -> dict[str, Any]:
     return {
         "accuracy": float(accuracy_score(y_true, y_pred)),
