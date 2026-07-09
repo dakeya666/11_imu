@@ -8,16 +8,22 @@ venv/
 dog/outputs/
 *.crdownload
 
-# Raw data too large for GitHub — upload separately or preprocess on server
+# Raw / processed data — preprocess on server, do not commit
 dog/data/MendeleyData/*.csv
 dog/data/DogMoveData/
 dog/data/denuijl/
 dog/data/figshare/
 dog/data/csv/
+dog/data/vxhx934tbn/
 *.mat
 *.zip
+*.npz
+*.mp4
 
-# Keep processed npz and readmes
-!dog/data/processed/
-!dog/data/processed/**/*
+# Local logs and private collar exports
+combined_loso.log
+dataset/xiaobu_2.json
+dataset/xiaobu_2.mp4
+
+# Keep dataset readmes only
 !dog/data/**/readme.md

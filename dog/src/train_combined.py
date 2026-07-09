@@ -7,6 +7,7 @@ import json
 import sys
 from pathlib import Path
 
+import joblib
 import numpy as np
 import yaml
 
@@ -156,6 +157,11 @@ def main() -> None:
             f"lie_recall={lie_recall(e2e):.4f}",
             flush=True,
         )
+        # Fit full-data model for deployment / private inference
+        deploy_model = HierarchicalRF(hcfg, n_estimators=n_estimators, class_weight=class_weight)
+        deploy_model.fit(bundle.X, bundle.y)
+        joblib.dump(deploy_model, out_dir / "hierarchical_rf.joblib")
+        print(f"Saved deployment model -> {out_dir / 'hierarchical_rf.joblib'}", flush=True)
 
     summary_path = out_dir / "summary.json"
     summary_path.write_text(json.dumps(summary, indent=2))
