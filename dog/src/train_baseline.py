@@ -27,6 +27,23 @@ from dog.src.data.dataset_dog import (
 from dog.src.models.baselines import build_dl_model, predict_rf, train_rf
 
 
+def _make_train_loader(
+    X_train: np.ndarray,
+    y_train: np.ndarray,
+    cfg: dict,
+    augment_preset: str | None,
+) -> DataLoader:
+    batch = cfg.get("dl_batch_size", 64)
+    if augment_preset and augment_preset not in ("none", "A0"):
+        from dog.src.data.augment_dataset import AugmentWindowDataset
+        from dog.src.data.augment_imu import config_from_preset
+
+        ds = AugmentWindowDataset(X_train, y_train, config_from_preset(augment_preset))
+    else:
+        ds = WindowDataset(X_train, y_train)
+    return DataLoader(ds, batch_size=batch, shuffle=True)
+
+
 def train_dl_model(
     model: torch.nn.Module,
     train_loader: DataLoader,
@@ -67,13 +84,13 @@ def _train_and_predict(
     cfg: dict,
     device: torch.device,
     n_classes: int,
+    augment_preset: str | None = None,
 ) -> np.ndarray:
     if model_name == "rf":
         clf = train_rf(X_train, y_train, n_estimators=cfg.get("rf_n_estimators", 200), class_weight=cfg.get("class_weight"))
         return predict_rf(clf, X_test)
-    train_ds = WindowDataset(X_train, y_train)
+    train_loader = _make_train_loader(X_train, y_train, cfg, augment_preset)
     test_ds = WindowDataset(X_test, np.zeros(len(X_test), dtype=np.int64))
-    train_loader = DataLoader(train_ds, batch_size=cfg.get("dl_batch_size", 64), shuffle=True)
     test_loader = DataLoader(test_ds, batch_size=cfg.get("dl_batch_size", 64))
     model = build_dl_model(model_name, X_train.shape[2], n_classes)
     model = train_dl_model(model, train_loader, device, cfg.get("dl_epochs", 15), cfg.get("dl_lr", 1e-3))
@@ -118,6 +135,7 @@ def run_holdout(
     cfg: dict,
     out_dir: Path,
     device: torch.device,
+    augment_preset: str | None = None,
 ) -> dict[str, dict]:
     out_dir.mkdir(parents=True, exist_ok=True)
     train_mask, test_mask, train_dogs, test_dogs = holdout_split(
@@ -138,7 +156,9 @@ def run_holdout(
 
     for model_name in models:
         print(f"\n--- {model_name} ---", flush=True)
-        pred = _train_and_predict(model_name, X_train, y_train, X_test, cfg, device, len(bundle.class_names))
+        pred = _train_and_predict(
+            model_name, X_train, y_train, X_test, cfg, device, len(bundle.class_names), augment_preset,
+        )
         results[model_name] = _save_model_results(model_name, y_test, pred, bundle.class_names, out_dir)
 
     summary_path = out_dir / "summary.json"
@@ -154,6 +174,7 @@ def run_loso(
     out_dir: Path,
     device: torch.device,
     max_folds: int | None = None,
+    augment_preset: str | None = None,
 ) -> dict[str, dict]:
     results: dict[str, dict] = {}
     dog_ids = bundle.dog_ids.astype(str)
@@ -169,7 +190,9 @@ def run_loso(
             print(f"  fold {fold_i}/{n_folds} held_out={held_dog} train={train_mask.sum()} test={test_mask.sum()}", flush=True)
             X_train, y_train = bundle.X[train_mask], bundle.y[train_mask]
             X_test, y_test = bundle.X[test_mask], bundle.y[test_mask]
-            pred = _train_and_predict(model_name, X_train, y_train, X_test, cfg, device, len(bundle.class_names))
+            pred = _train_and_predict(
+                model_name, X_train, y_train, X_test, cfg, device, len(bundle.class_names), augment_preset,
+            )
             oof_true.append(y_test)
             oof_pred.append(pred)
 
@@ -195,6 +218,7 @@ def main() -> None:
     parser.add_argument("--max-folds", type=int, default=None, help="Limit LOSO folds (only with --loso)")
     parser.add_argument("--max-dogs", type=int, default=3)
     parser.add_argument("--class-weight", default=None, choices=["balanced"])
+    parser.add_argument("--augment", default="none", choices=["none", "A0", "A1", "A2", "A3"])
     args = parser.parse_args()
 
     cfg_path = ROOT / args.config
@@ -229,6 +253,9 @@ def main() -> None:
         cfg["class_weight"] = args.class_weight
         run_tag = f"{run_tag}_cw"
 
+    if args.augment not in ("none", "A0"):
+        run_tag = f"{run_tag}_{args.augment.lower()}"
+
     models = [m.strip() for m in args.model.split(",") if m.strip()]
     out_base = Path(args.output)
     if not out_base.is_absolute():
@@ -246,9 +273,9 @@ def main() -> None:
     )
 
     if use_loso:
-        results = run_loso(bundle, models, cfg, out_dir, device, max_folds=max_folds)
+        results = run_loso(bundle, models, cfg, out_dir, device, max_folds=max_folds, augment_preset=args.augment)
     else:
-        results = run_holdout(bundle, models, cfg, out_dir, device)
+        results = run_holdout(bundle, models, cfg, out_dir, device, augment_preset=args.augment)
 
     append_experiment_log(
         ROOT / "dog/docs/experiment_log.md",

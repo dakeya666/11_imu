@@ -19,10 +19,29 @@ Full training (manual, in your own terminal):
 bash dog/scripts/run_real_data.sh   # prompts for confirmation
 ```
 
+## Server training (GPU recommended)
+
+Data stays on the server (`dog/data/csv`, `dog/data/MendeleyData/df_raw.csv`). Code only in git.
+
+```bash
+cd /path/to/11_imu
+git pull origin main
+pip install -r requirements.txt
+
+# Quick check (~minutes)
+bash dog/scripts/16_server_train.sh smoke
+
+# Full strong baseline: RF + CNN1D + FilterNet ms-C/L, 87-dog LOSO + deploy .pt
+nohup bash dog/scripts/16_server_train.sh loso > server_train.log 2>&1 &
+tail -f server_train.log
+```
+
+See [dog/docs/baseline_report.md](dog/docs/baseline_report.md) for metrics and champion selection.
+
 ## Status
 
-- Phase A (RF / 1D-CNN / CNN-LSTM + LOSO): implemented, synthetic smoke test passed
-- Phase B (FilterNet ms-C/L): pending — requires WhistleLabs/FilterNet submodule
+- Phase A (RF / 1D-CNN / CNN-LSTM + LOSO): implemented
+- Phase B (FilterNet ms-C/L Core-4): implemented — `train_filternet_core4.py`
 - Real-data runs: download datasets per `dog/docs/dataset_catalog.md`
 
 ## Layout

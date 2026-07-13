@@ -1,0 +1,32 @@
+# Core-4 product taxonomy (v1 strong baseline)
+class_names:
+  - standing
+  - sitting
+  - lying down
+  - walking
+
+# mpph6bmn7g posture -> Core-4
+posture_to_core4:
+  standing: standing
+  sitting: sitting
+  lying down: lying down
+  walking: walking
+  body shake: null  # excluded
+
+# vxhx934tbn behavior -> Core-4 (v1: sniffing merged into walking)
+behavior_to_core4:
+  standing: standing
+  sitting: sitting
+  lying on chest: lying down
+  walking: walking
+  trotting: walking
+  galloping: walking
+  sniffing: walking
+
+lie_class_id: 2
+dynamic_class_id: 3
+sample_rate_hz: 50
+segment_len: 512
+segment_stride: 256
+window_sec: 2.0
+stride_sec: 1.0
