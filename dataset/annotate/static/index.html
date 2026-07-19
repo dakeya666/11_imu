@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IMU + 视频标注</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="meta">
+      <h1>Meta</h1>
+      <section>
+        <h2>数据文件</h2>
+        <select id="fileSelect"></select>
+        <button id="btnReload" type="button">重新加载</button>
+      </section>
+      <section>
+        <h2>模式</h2>
+        <div class="mode-tabs">
+          <button id="modeAlign" type="button" class="active">对齐</button>
+          <button id="modeAnnotate" type="button">标注</button>
+        </div>
+        <p id="modeHint" class="hint"></p>
+      </section>
+      <section>
+        <h2>对齐</h2>
+        <div class="metrics">
+          <div><span>视频锚点</span><strong id="videoAnchorVal">0.0s</strong></div>
+          <div><span>IMU 锚点</span><strong id="imuAnchorVal">0.0s</strong></div>
+          <div><span>offset</span><strong id="offsetVal">0.0s</strong></div>
+        </div>
+        <button id="btnConfirmAlign" type="button" class="primary">确认对齐</button>
+        <button id="btnResetAlign" type="button">重新对齐</button>
+      </section>
+      <section id="annotatePanel" class="hidden">
+        <h2>标注</h2>
+        <p class="hint">在 IMU 图上单击添加框（不可重叠），拖动左右边界调整，选择类别后确认。</p>
+        <div class="label-buttons" id="labelButtons"></div>
+        <div class="metrics">
+          <div><span>当前框 (视频时间)</span><strong id="draftRange">—</strong></div>
+        </div>
+        <button id="btnConfirmSegment" type="button" class="primary">确认当前片段</button>
+        <button id="btnCancelDraft" type="button">取消当前框</button>
+        <h3>已标注</h3>
+        <ul id="segmentList"></ul>
+      </section>
+      <section>
+        <h2>会话</h2>
+        <button id="btnSave" type="button">保存标注</button>
+        <button id="btnExport" type="button">导出 CSV</button>
+        <button id="btnFinishNext" type="button" class="primary">完成并下一个</button>
+      </section>
+      <p id="status" class="status"></p>
+    </aside>
+
+    <main class="workspace">
+      <div class="video-col">
+        <div class="panel-title">Video</div>
+        <video id="video" controls preload="metadata"></video>
+        <div class="timeline-wrap">
+          <div class="timeline-label">Video preview</div>
+          <div id="videoTimeline" class="timeline">
+            <div id="videoPlayhead" class="playhead"></div>
+            <div id="videoAnchor" class="anchor-line" title="拖动对齐锚点"></div>
+          </div>
+          <div class="timeline-time">
+            <span id="videoTimeLabel">0.00s</span>
+            <span id="videoDurationLabel">/ 0.00s</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="imu-col">
+        <div class="panel-title">IMU</div>
+        <div class="imu-stack">
+          <div class="imu-plot-wrap">
+            <div class="imu-plot-title">IMU Acc (g)</div>
+            <canvas id="accCanvas"></canvas>
+          </div>
+          <div class="imu-plot-wrap">
+            <div class="imu-plot-title">IMU Gyr (deg/s)</div>
+            <canvas id="gyrCanvas"></canvas>
+          </div>
+        </div>
+        <div class="timeline-label">IMU timeline (full duration)</div>
+      </div>
+    </main>
+  </div>
+  <script src="/annotator.js"></script>
+</body>
+</html>

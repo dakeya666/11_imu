@@ -1,0 +1,304 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: #f4f5f7;
+  color: #1a1a1a;
+}
+
+.app {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  min-height: 100vh;
+}
+
+.meta {
+  background: #fff;
+  border-right: 1px solid #dde1e6;
+  padding: 16px;
+  overflow-y: auto;
+}
+
+.meta h1 {
+  margin: 0 0 12px;
+  font-size: 1.1rem;
+}
+
+.meta h2 {
+  margin: 0 0 8px;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  color: #666;
+  letter-spacing: 0.04em;
+}
+
+.meta h3 {
+  margin: 12px 0 6px;
+  font-size: 0.8rem;
+  color: #666;
+}
+
+.meta section {
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #eee;
+}
+
+.meta select,
+.meta button {
+  width: 100%;
+  margin-bottom: 6px;
+}
+
+.meta button {
+  padding: 8px 10px;
+  border: 1px solid #c8cdd3;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.meta button:hover {
+  background: #f0f2f5;
+}
+
+.meta button.primary {
+  background: #1f6feb;
+  border-color: #1f6feb;
+  color: #fff;
+}
+
+.meta button.primary:hover {
+  background: #1858c7;
+}
+
+.mode-tabs {
+  display: flex;
+  gap: 6px;
+}
+
+.mode-tabs button {
+  flex: 1;
+  margin: 0;
+}
+
+.mode-tabs button.active {
+  background: #e8f0fe;
+  border-color: #1f6feb;
+  color: #1f6feb;
+  font-weight: 600;
+}
+
+.hint {
+  font-size: 0.78rem;
+  color: #666;
+  line-height: 1.4;
+  margin: 8px 0 0;
+}
+
+.metrics {
+  font-size: 0.82rem;
+  margin-bottom: 8px;
+}
+
+.metrics div {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.label-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.label-buttons button {
+  margin: 0;
+  font-size: 0.78rem;
+}
+
+.label-buttons button.selected {
+  background: #fff3cd;
+  border-color: #e0a800;
+}
+
+#segmentList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 0.78rem;
+  max-height: 160px;
+  overflow-y: auto;
+}
+
+#segmentList li {
+  padding: 6px 8px;
+  margin-bottom: 4px;
+  background: #f8f9fa;
+  border-radius: 4px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+#segmentList button {
+  width: auto;
+  margin: 0;
+  padding: 2px 8px;
+  font-size: 0.72rem;
+}
+
+.status {
+  font-size: 0.78rem;
+  color: #2e7d32;
+  min-height: 1.2em;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(320px, 1fr) minmax(420px, 1.2fr);
+  gap: 12px;
+  padding: 12px;
+}
+
+.video-col,
+.imu-col {
+  background: #fff;
+  border: 1px solid #dde1e6;
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.panel-title {
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+#video {
+  width: 100%;
+  max-height: 42vh;
+  background: #000;
+  border-radius: 4px;
+}
+
+.timeline-wrap {
+  margin-top: 10px;
+}
+
+.timeline-label {
+  font-size: 0.75rem;
+  color: #666;
+  margin-bottom: 4px;
+}
+
+.timeline {
+  position: relative;
+  height: 36px;
+  background: linear-gradient(90deg, #e9ecef 0%, #dee2e6 100%);
+  border-radius: 4px;
+  cursor: pointer;
+  border: 1px solid #ced4da;
+}
+
+.timeline-time {
+  font-size: 0.78rem;
+  color: #555;
+  margin-top: 4px;
+}
+
+.playhead,
+.anchor-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  transform: translateX(-1px);
+  pointer-events: none;
+}
+
+.playhead {
+  background: #d62728;
+  z-index: 2;
+}
+
+.anchor-line {
+  background: #1f6feb;
+  width: 3px;
+  transform: translateX(-1.5px);
+  cursor: ew-resize;
+  pointer-events: auto;
+  z-index: 3;
+  box-shadow: 0 0 0 2px rgba(31, 111, 235, 0.25);
+}
+
+.anchor-line::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-bottom-color: #1f6feb;
+}
+
+.imu-stack {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+
+.imu-plot-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 180px;
+}
+
+.imu-plot-title {
+  font-size: 0.78rem;
+  color: #444;
+  margin-bottom: 4px;
+}
+
+canvas {
+  flex: 1;
+  width: 100%;
+  min-height: 160px;
+  max-height: 100px;
+  border: 1px solid #dee2e6;
+  border-radius: 4px;
+  cursor: crosshair;
+  background: #fff;
+}
+
+canvas.mode-annotate {
+  cursor: crosshair;
+}
+
+canvas.mode-align {
+  cursor: ew-resize;
+}
+
+@media (max-width: 1100px) {
+  .app {
+    grid-template-columns: 1fr;
+  }
+
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+}
